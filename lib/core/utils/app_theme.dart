@@ -1,13 +1,14 @@
 import 'package:evently_app/core/utils/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
   static ThemeData light = ThemeData(
-    scaffoldBackgroundColor: AppColors.lightBgColor,
-    cardColor: AppColors.white,
     primaryColor: AppColors.lightPrimaryColor,
     primaryColorLight: AppColors.lightPrimaryColor,
+    scaffoldBackgroundColor: AppColors.lightBgColor,
+    cardColor: AppColors.white,
     colorScheme: ColorScheme.fromSeed(
+      brightness: Brightness.light,
       seedColor: AppColors.lightPrimaryColor,
       primary: AppColors.lightPrimaryColor,
       secondary: AppColors.white,
@@ -63,10 +64,10 @@ class AppTheme {
     ),
   );
   static ThemeData dark = ThemeData(
-    scaffoldBackgroundColor: AppColors.darkBgColor,
-    cardColor: AppColors.darkBgColor,
     primaryColor: AppColors.darkPrimaryColor,
     primaryColorLight: AppColors.darkTextColor,
+    scaffoldBackgroundColor: AppColors.darkBgColor,
+    cardColor: AppColors.darkBgColor,
     colorScheme: ColorScheme.fromSeed(
       brightness: Brightness.dark,
       seedColor: AppColors.darkPrimaryColor,

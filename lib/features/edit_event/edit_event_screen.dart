@@ -1,30 +1,32 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
-import 'package:evently_app/core/firebase/firestore_helper.dart';
+import 'package:evently_app/core/services/firestore_helper.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/model/category_dm.dart';
 import 'package:evently_app/core/model/event_dm.dart';
+import 'package:evently_app/core/utils/app_colors.dart';
 import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/utils/app_router.dart';
 import 'package:evently_app/core/widgets/appbar_icon.dart';
 import 'package:evently_app/core/widgets/categories_tab_bar.dart';
 import 'package:evently_app/core/widgets/custom_button.dart';
 import 'package:evently_app/core/widgets/custom_text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class EditEventScreen extends StatefulWidget {
-  const EditEventScreen({super.key, required this.event});
-  final EventDM event;
+  const EditEventScreen({super.key, required this.eventDM});
+  final EventDM eventDM;
 
   @override
   State<EditEventScreen> createState() => _EditEventScreenState();
 }
 
 class _EditEventScreenState extends State<EditEventScreen> {
-  late ThemeData theme = Theme.of(context);
+  late var theme = Theme.of(context);
   late var provider = Provider.of<AppProvider>(context);
   late var appLocalizations = AppLocalizations.of(context)!;
+  late var height = MediaQuery.sizeOf(context).height;
   late CategoryDM selectedCategory;
   late TextEditingController titleController;
   late TextEditingController descriptionController;
@@ -35,15 +37,15 @@ class _EditEventScreenState extends State<EditEventScreen> {
   @override
   void initState() {
     super.initState();
-    selectedCategory = CategoryDM.getCategoryById(widget.event.categoryId);
-    titleController = TextEditingController(text: widget.event.title);
+    selectedCategory = CategoryDM.getCategoryById(widget.eventDM.categoryId);
+    titleController = TextEditingController(text: widget.eventDM.title);
     descriptionController = TextEditingController(
-      text: widget.event.description,
+      text: widget.eventDM.description,
     );
-    selectedDate = widget.event.date;
+    selectedDate = widget.eventDM.date;
     selectedTime = TimeOfDay(
-      hour: widget.event.date.hour,
-      minute: widget.event.date.minute,
+      hour: widget.eventDM.date.hour,
+      minute: widget.eventDM.date.minute,
     );
   }
 
@@ -64,7 +66,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
           },
         ),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         title: Text(
           appLocalizations.editEvent,
           style: theme.textTheme.titleMedium,
@@ -78,13 +80,13 @@ class _EditEventScreenState extends State<EditEventScreen> {
             children: [
               Container(
                 padding: EdgeInsets.all(12),
-                height: MediaQuery.sizeOf(context).height * 0.23,
+                height: height * 0.23,
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   image: DecorationImage(
                     image: AssetImage(
-                      provider.themeMode == ThemeMode.light
+                      provider.isLightMode
                           ? selectedCategory.imageLight
                           : selectedCategory.imageDark,
                     ),
@@ -100,6 +102,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
               const SizedBox(height: 16),
               CategoriesTabBar(
                 categories: CategoryDM.categories,
+                selectedCategory: selectedCategory,
                 onTap: (category) {
                   selectedCategory = category;
                   setState(() {});
@@ -144,16 +147,16 @@ class _EditEventScreenState extends State<EditEventScreen> {
         const Spacer(),
         TextButton(
           onPressed: () async {
-            final today = DateTime.now();
-            final initialDate = selectedDate.isBefore(today)
+            var today = DateTime.now();
+            var initialDate = selectedDate.isBefore(today)
                 ? today
                 : selectedDate;
             selectedDate =
                 (await showDatePicker(
                   context: context,
                   firstDate: today,
-                  initialDate: initialDate,
                   lastDate: today.add(const Duration(days: 365)),
+                  initialDate: initialDate,
                 )) ??
                 selectedDate;
             setState(() {});
@@ -209,11 +212,11 @@ class _EditEventScreenState extends State<EditEventScreen> {
       isLoading = true;
       setState(() {});
       final updatedEvent = EventDM(
-        id: widget.event.id,
-        ownerId: widget.event.ownerId,
+        id: widget.eventDM.id,
+        ownerId: widget.eventDM.ownerId,
+        categoryId: selectedCategory.id,
         title: titleController.text.trim(),
         description: descriptionController.text.trim(),
-        categoryId: selectedCategory.id,
         date: DateTime(
           selectedDate.year,
           selectedDate.month,
@@ -222,7 +225,6 @@ class _EditEventScreenState extends State<EditEventScreen> {
           selectedTime.minute,
         ),
       );
-
       await updateEventInFirestore(updatedEvent);
       if (mounted) {
         GoRouter.of(context).push(AppRouter.kMainScreen);

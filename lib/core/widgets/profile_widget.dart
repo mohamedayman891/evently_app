@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProfileWidget extends StatelessWidget {
   const ProfileWidget({super.key, required this.text, required this.trailing});
@@ -6,9 +6,10 @@ class ProfileWidget extends StatelessWidget {
   final Widget trailing;
   @override
   Widget build(BuildContext context) {
-    ThemeData theme = Theme.of(context);
+    var theme = Theme.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      height: 65,
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(16),

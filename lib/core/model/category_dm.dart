@@ -1,5 +1,5 @@
 import 'package:evently_app/core/utils/app_images.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CategoryDM {
   final int id;

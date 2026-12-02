@@ -2,10 +2,9 @@ import 'package:evently_app/core/app_provider/app_provider.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/utils/app_router.dart';
-
 import 'package:evently_app/core/widgets/custom_button.dart';
 import 'package:evently_app/core/widgets/selection_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -15,7 +14,9 @@ class StartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
+    var appLocalizations = AppLocalizations.of(context)!;
     var provider = Provider.of<AppProvider>(context);
+    var size = MediaQuery.sizeOf(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -29,16 +30,14 @@ class StartScreen extends StatelessWidget {
                 child: Image.asset(
                   Assets.imagesAppLogo,
                   color: theme.primaryColor,
-                  height: MediaQuery.sizeOf(context).height * 0.035,
-                  width: MediaQuery.sizeOf(context).height * 0.2,
+                  height: size.height * 0.035,
+                  width: size.width * 0.2,
                 ),
               ),
-              Expanded(
-                flex: 5,
-                child: Image.asset(
-                  Assets.imagesStartImage,
-                  color: theme.primaryColorLight,
-                ),
+              Image.asset(
+                Assets.imagesStartImage,
+                color: theme.primaryColorLight,
+                height: size.height * 0.48,
               ),
               Expanded(
                 flex: 3,
@@ -46,38 +45,38 @@ class StartScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context)!.personalizeYourExperience,
+                      appLocalizations.personalizeYourExperience,
                       style: theme.textTheme.titleMedium,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 5),
                     Text(
-                      AppLocalizations.of(context)!.appConfigSubtitle,
+                      appLocalizations.appConfigSubtitle,
                       style: theme.textTheme.labelLarge,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
-                            AppLocalizations.of(context)!.language,
+                            appLocalizations.language,
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: theme.primaryColorLight,
                             ),
                           ),
                         ),
                         SelectionItem(
-                          text: AppLocalizations.of(context)!.english,
-                          isSelected: provider.local == Locale("en"),
+                          text: appLocalizations.english,
+                          isSelected: provider.isEnglish,
                           onTap: () {
-                            provider.changeLocal(Locale("en"));
+                            provider.changeLocale(Locale("en"));
                           },
                         ),
                         SizedBox(width: 8),
                         SelectionItem(
-                          text: AppLocalizations.of(context)!.arabic,
-                          isSelected: provider.local == Locale("ar"),
+                          text: appLocalizations.arabic,
+                          isSelected: provider.isArabic,
                           onTap: () {
-                            provider.changeLocal(Locale("ar"));
+                            provider.changeLocale(Locale("ar"));
                           },
                         ),
                       ],
@@ -85,16 +84,17 @@ class StartScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        Text(
-                          AppLocalizations.of(context)!.theme,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: theme.primaryColorLight,
+                        Expanded(
+                          child: Text(
+                            appLocalizations.theme,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: theme.primaryColorLight,
+                            ),
                           ),
                         ),
-                        const Spacer(),
                         SelectionItem(
                           icon: Assets.imagesIcnLight,
-                          isSelected: provider.themeMode == ThemeMode.light,
+                          isSelected: provider.isLightMode,
                           onTap: () {
                             provider.changeTheme(ThemeMode.light);
                           },
@@ -102,22 +102,18 @@ class StartScreen extends StatelessWidget {
                         SizedBox(width: 8),
                         SelectionItem(
                           icon: Assets.imagesIcnDark,
-                          isSelected: provider.themeMode == ThemeMode.dark,
+                          isSelected: provider.isDarkMode,
                           onTap: () {
                             provider.changeTheme(ThemeMode.dark);
                           },
                         ),
                       ],
                     ),
-                    Spacer(),
+                    Expanded(child: SizedBox(height: 8)),
                     CustomButton(
-                      text: AppLocalizations.of(context)!.letsStart,
+                      text: appLocalizations.letsStart,
                       onTap: () {
-                        if (context.mounted) {
-                          GoRouter.of(
-                            context,
-                          ).push(AppRouter.kOnboardingScreen);
-                        }
+                        GoRouter.of(context).push(AppRouter.kOnboardingScreen);
                       },
                     ),
                   ],

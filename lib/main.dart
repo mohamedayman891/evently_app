@@ -1,36 +1,27 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:evently_app/core/app_provider/app_provider.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/utils/app_router.dart';
 import 'package:evently_app/core/utils/app_theme.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
-import 'firebase_options.dart';
+import 'core/services/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await GoogleSignIn.instance.initialize();
-  runApp(const EventlyApp());
+  await GoogleSignIn.instance.initialize(
+    serverClientId: dotenv.env["CLIENT_SERVER_ID"] ?? "",
+  );
+  runApp(EventlyApp());
 }
 
-//  Future<bool> loadCurrentUser() async {
-//     var firebaseUser = FirebaseAuth.instance.currentUser;
-//     if (firebaseUser == null) return false;
-//     var user = await getUserFromFirestore(firebaseUser.uid);
-//     if (user != null) {
-//       UserDM.currentUser = user;
-//       return true;
-//     }
-//     return false;
-//      // bool isUserLoggedIn = await loadCurrentUser();
-//                     // if (isUserLoggedIn) {
-//                     //   GoRouter.of(context).push(AppRouter.kMainScreen);
-//                     // }
-//                     // GoRouter.of(context).push(AppRouter.kStartScreen);
-//   }
 class EventlyApp extends StatelessWidget {
   const EventlyApp({super.key});
 
@@ -52,10 +43,10 @@ class EventlyApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          locale: provider.local,
+          locale: provider.locale,
           supportedLocales: [
             Locale('en'), // English
-            Locale('ar'), // Spanish
+            Locale('ar'), // Arabic
           ],
         );
       },

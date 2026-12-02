@@ -1,8 +1,8 @@
-import 'package:evently_app/core/firebase/firestore_helper.dart';
+import 'package:evently_app/core/services/firestore_helper.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/model/event_dm.dart';
-import 'package:evently_app/features/main/widgets/event_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:evently_app/core/widgets/event_widget.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FavoriteScreen extends StatefulWidget {
   const FavoriteScreen({super.key});
@@ -12,7 +12,7 @@ class FavoriteScreen extends StatefulWidget {
 }
 
 class _FavoriteScreenState extends State<FavoriteScreen> {
-  late ThemeData theme = Theme.of(context);
+  late var theme = Theme.of(context);
   late var appLocalizations = AppLocalizations.of(context)!;
   late Future<List<EventDM>> eventsFuture;
   @override
@@ -33,7 +33,16 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
               return Center(child: Text(appLocalizations.somethingWentWrong));
             } else if (snapshot.hasData) {
               var events = snapshot.requireData;
-              return Column(children: [buildEventsList(events)]);
+              return Column(
+                children: [
+                  Text(
+                    appLocalizations.favorite,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 10),
+                  buildEventsList(events),
+                ],
+              );
             } else {
               return Center(child: CircularProgressIndicator());
             }
@@ -46,7 +55,12 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   Widget buildEventsList(List<EventDM> events) {
     if (events.isEmpty) {
       return Expanded(
-        child: Center(child: Text(appLocalizations.noEventsFound)),
+        child: Center(
+          child: Text(
+            appLocalizations.noEventsFound,
+            style: theme.textTheme.titleSmall?.copyWith(fontSize: 18),
+          ),
+        ),
       );
     }
     return Expanded(

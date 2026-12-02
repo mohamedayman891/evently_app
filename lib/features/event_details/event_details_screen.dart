@@ -1,14 +1,14 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
-import 'package:evently_app/core/firebase/firestore_helper.dart';
+import 'package:evently_app/core/services/firestore_helper.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/model/category_dm.dart';
 import 'package:evently_app/core/model/event_dm.dart';
 import 'package:evently_app/core/utils/app_colors.dart';
 import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/utils/app_router.dart';
+import 'package:evently_app/core/widgets/show_toast_msg.dart';
 import 'package:evently_app/core/widgets/appbar_icon.dart';
-import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -22,13 +22,13 @@ class EventDetailsScreen extends StatefulWidget {
 }
 
 class _EventDetailsScreenState extends State<EventDetailsScreen> {
-  late ThemeData theme = Theme.of(context);
+  late var theme = Theme.of(context);
   late var provider = Provider.of<AppProvider>(context);
   late var appLocalizations = AppLocalizations.of(context)!;
+  late var height = MediaQuery.sizeOf(context).height;
   late CategoryDM category = CategoryDM.getCategoryById(
     widget.eventDM.categoryId,
   );
-  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
           },
         ),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         elevation: 0,
         title: Text(
           appLocalizations.eventDetails,
@@ -65,7 +65,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 builder: (context) => AlertDialog(
                   title: Text(
                     appLocalizations.deleteEvent,
-                    style: TextStyle(color: theme.primaryColor),
+                    style: theme.textTheme.titleSmall?.copyWith(fontSize: 20),
                   ),
                   content: Text(appLocalizations.areYouSureDelete),
                   actions: [
@@ -75,12 +75,19 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     ),
                     TextButton(
                       onPressed: () {
-                        deleteEvent();
-                        Navigator.pop(context);
+                        deleteEventFromFirestore(widget.eventDM);
+                        setState(() {});
+                        GoRouter.of(context).push(AppRouter.kMainScreen);
+                        showToastMsg(
+                          msg: appLocalizations.eventDeletedSuccessfully,
+                          backgroundColor: AppColors.green,
+                        );
                       },
                       child: Text(
                         appLocalizations.delete,
-                        style: TextStyle(color: theme.colorScheme.scrim),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.scrim,
+                        ),
                       ),
                     ),
                   ],
@@ -97,13 +104,13 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: MediaQuery.sizeOf(context).height * 0.23,
+                height: height * 0.23,
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   image: DecorationImage(
                     image: AssetImage(
-                      provider.themeMode == ThemeMode.light
+                      provider.isLightMode
                           ? category.imageLight
                           : category.imageDark,
                     ),
@@ -118,7 +125,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
               ),
               const SizedBox(height: 16),
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   widget.eventDM.title,
                   style: theme.textTheme.titleMedium?.copyWith(fontSize: 24),
@@ -202,22 +209,5 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         ],
       ),
     );
-  }
-
-  void deleteEvent() async {
-    deleteEventInFirestore(widget.eventDM);
-    if (mounted) {
-      GoRouter.of(context).pop();
-    }
-    Fluttertoast.showToast(
-      msg: appLocalizations.eventDeletedSuccessfully,
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.CENTER,
-      timeInSecForIosWeb: 1,
-      backgroundColor: AppColors.green,
-      textColor: AppColors.white,
-      fontSize: 16.0,
-    );
-    setState(() {});
   }
 }

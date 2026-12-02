@@ -1,13 +1,12 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
-import 'package:evently_app/core/firebase/firestore_helper.dart';
+import 'package:evently_app/core/services/firestore_helper.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/model/category_dm.dart';
 import 'package:evently_app/core/model/event_dm.dart';
 import 'package:evently_app/core/model/user_dm.dart';
-import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/widgets/categories_tab_bar.dart';
-import 'package:evently_app/features/main/widgets/event_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:evently_app/core/widgets/event_widget.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -46,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
               if (selectedCategory != CategoryDM.allCategories[0]) {
                 events = events
                     .where((event) => event.categoryId == selectedCategory.id)
-                    .toList();
+                    .toList(); // filter list
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +75,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget buildEventsList(List<EventDM> events) {
     if (events.isEmpty) {
       return Expanded(
-        child: Center(child: Text(appLocalizations.noEventsFound)),
+        child: Center(
+          child: Text(
+            appLocalizations.noEventsFound,
+            style: theme.textTheme.titleSmall?.copyWith(fontSize: 18),
+          ),
+        ),
       );
     }
     return Expanded(
@@ -87,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Row buildAppBarRow() => Row(
+  Widget buildAppBarRow() => Row(
     children: [
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,36 +105,35 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(UserDM.currentUser.name, style: theme.textTheme.titleMedium),
         ],
       ),
-      const Spacer(),
-      InkWell(
-        onTap: () {
-          if (provider.themeMode == ThemeMode.light) {
-            provider.changeTheme(ThemeMode.dark);
-          } else {
-            provider.changeTheme(ThemeMode.light);
-          }
-          setState(() {});
-        },
+      // const Spacer(),
+      // InkWell(
+      //   onTap: () {
+      //     if (provider.isLightMode) {
+      //       provider.changeTheme(ThemeMode.dark);
+      //     } else {
+      //       provider.changeTheme(ThemeMode.light);
+      //     }
+      //     setState(() {});
+      //   },
 
-        child: Image.asset(
-          Assets.imagesIcnDark,
-          height: 24,
-          width: 24,
-          color: theme.primaryColor,
-        ),
-      ),
-      // SizedBox(width: 5),
-      IconButton(
-        onPressed: () {
-          if (provider.local == Locale("en")) {
-            provider.changeLocal(Locale("ar"));
-          } else {
-            provider.changeLocal(Locale("en"));
-          }
-          setState(() {});
-        },
-        icon: Icon(Icons.language, color: theme.primaryColor),
-      ),
+      //   child: Image.asset(
+      //     Assets.imagesIcnDark,
+      //     height: 24,
+      //     width: 24,
+      //     color: theme.primaryColor,
+      //   ),
+      // ),
+      // IconButton(
+      //   onPressed: () {
+      //     if (provider.isEnglish) {
+      //       provider.changeLocal(Locale("ar"));
+      //     } else {
+      //       provider.changeLocal(Locale("en"));
+      //     }
+      //     setState(() {});
+      //   },
+      //   icon: Icon(Icons.language, color: theme.primaryColor),
+      // ),
     ],
   );
 }

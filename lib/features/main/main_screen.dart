@@ -3,7 +3,7 @@ import 'package:evently_app/core/utils/app_router.dart';
 import 'package:evently_app/features/main/tabs/favorite_screen.dart';
 import 'package:evently_app/features/main/tabs/home_screen.dart';
 import 'package:evently_app/features/main/tabs/profile_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class MainScreen extends StatefulWidget {
@@ -14,23 +14,23 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  late ThemeData theme = Theme.of(context);
-  late var appLocalizations = AppLocalizations.of(context)!;
+  ThemeData get theme => Theme.of(context);
+  AppLocalizations get appLocalizations => AppLocalizations.of(context)!;
   int selectedIndex = 0;
   List<Widget?> tabs = [HomeScreen(), FavoriteScreen(), ProfileScreen()];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: buildButtomNavigation(),
+      bottomNavigationBar: buildBottomNavigationBar(),
       floatingActionButton: buildFab(),
       body: tabs[selectedIndex],
     );
   }
 
-  Widget? buildButtomNavigation() {
+  Widget? buildBottomNavigationBar() {
     return BottomNavigationBar(
-      onTap: (newIndex) {
-        selectedIndex = newIndex;
+      onTap: (index) {
+        selectedIndex = index;
         setState(() {});
       },
       currentIndex: selectedIndex,

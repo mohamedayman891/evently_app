@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomTextField extends StatefulWidget {
   final String hintText;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final TextEditingController? controller;
-  final bool isPassword;
   final int lines;
-
+  final bool isPassword;
   const CustomTextField({
     super.key,
     required this.hintText,
@@ -38,13 +37,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: theme.colorScheme.secondaryFixed, width: 1),
     );
-
     return TextField(
       minLines: widget.lines,
       maxLines: widget.lines,
       controller: widget.controller,
       obscureText: isVisible,
-      // style: theme.textTheme.labelLarge,
       decoration: InputDecoration(
         hintText: widget.hintText,
         hintStyle: theme.textTheme.labelLarge?.copyWith(
@@ -57,8 +54,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
         filled: true,
         fillColor: theme.cardColor,
         prefixIcon: widget.prefixIcon,
-        // prefixIconColor: theme.colorScheme.surfaceTint,
-        // suffixIconColor: theme.colorScheme.surfaceTint,
         suffixIcon:
             widget.suffixIcon ??
             (widget.isPassword

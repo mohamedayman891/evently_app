@@ -4,19 +4,19 @@ import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/utils/app_router.dart';
 import 'package:evently_app/core/widgets/appbar_icon.dart';
 import 'package:evently_app/core/widgets/custom_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:go_router/go_router.dart';
 
 class OnboardingItem extends StatelessWidget {
   const OnboardingItem({
     super.key,
-    required this.onboardingDm,
+    required this.onboardingDM,
     required this.pageController,
     required this.currentPage,
     required this.length,
   });
-  final OnboardingDm onboardingDm;
+  final OnboardingDM onboardingDM;
   final PageController pageController;
   final int currentPage;
   final int length;
@@ -24,13 +24,13 @@ class OnboardingItem extends StatelessWidget {
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
     var appLocalizations = AppLocalizations.of(context)!;
+    var size = MediaQuery.sizeOf(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ListView(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -51,8 +51,8 @@ class OnboardingItem extends StatelessWidget {
                     child: Image.asset(
                       Assets.imagesAppLogo,
                       color: theme.primaryColor,
-                      height: MediaQuery.sizeOf(context).height * 0.035,
-                      width: MediaQuery.sizeOf(context).height * 0.2,
+                      height: size.height * 0.035,
+                      width: size.width * 0.5,
                     ),
                   ),
                   Visibility(
@@ -66,12 +66,10 @@ class OnboardingItem extends StatelessWidget {
                   ),
                 ],
               ),
-              Expanded(
-                flex: 5,
-                child: Image.asset(
-                  onboardingDm.image,
-                  color: theme.primaryColorLight,
-                ),
+              Image.asset(
+                onboardingDM.image,
+                color: theme.primaryColorLight,
+                height: size.height * 0.5,
               ),
               AnimatedBuilder(
                 animation: pageController,
@@ -93,37 +91,27 @@ class OnboardingItem extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 15),
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      onboardingDm.title,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(onboardingDm.desc, style: theme.textTheme.labelLarge),
-                    const SizedBox(height: 16),
-                    Spacer(),
-                    CustomButton(
-                      text: currentPage == length - 1
-                          ? appLocalizations.getStarted
-                          : appLocalizations.next,
-                      onTap: () {
-                        if (currentPage == length - 1) {
-                          GoRouter.of(context).push(AppRouter.kLoginScreen);
-                        } else {
-                          pageController.nextPage(
-                            duration: Duration(milliseconds: 300),
-                            curve: Curves.easeIn,
-                          );
-                        }
-                      },
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 10),
+              Text(onboardingDM.title, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Text(onboardingDM.desc, style: theme.textTheme.labelLarge),
+              const SizedBox(height: 20),
+              CustomButton(
+                text: currentPage == length - 1
+                    ? appLocalizations.getStarted
+                    : appLocalizations.next,
+                onTap: () {
+                  if (currentPage == length - 1) {
+                    GoRouter.of(
+                      context,
+                    ).pushReplacement(AppRouter.kLoginScreen);
+                  } else {
+                    pageController.nextPage(
+                      duration: Duration(milliseconds: 200),
+                      curve: Curves.easeInOut,
+                    );
+                  }
+                },
               ),
             ],
           ),

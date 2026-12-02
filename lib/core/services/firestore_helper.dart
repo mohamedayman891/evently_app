@@ -7,7 +7,7 @@ Future<void> createUserInFirestore(UserDM user) async {
   CollectionReference userCollection = FirebaseFirestore.instance.collection(
     UserDM.collectionName,
   );
-  userCollection.doc(user.id).set(user.toJson());
+  await userCollection.doc(user.id).set(user.toJson());
 }
 
 Future<UserDM?> getUserFromFirestore(String id) async {
@@ -15,8 +15,8 @@ Future<UserDM?> getUserFromFirestore(String id) async {
     UserDM.collectionName,
   );
 
-  DocumentReference reference = userCollection.doc(id);
-  DocumentSnapshot userSnapshot = await reference.get();
+  DocumentReference reference = userCollection.doc(id); // Reference => location
+  DocumentSnapshot userSnapshot = await reference.get(); // snapshot   => data
   if (!userSnapshot.exists || userSnapshot.data() == null) {
     return null;
   }
@@ -24,31 +24,57 @@ Future<UserDM?> getUserFromFirestore(String id) async {
   return UserDM.fromJson(json);
 }
 
-void addEventToUserFavorites(String eventId) {
+Future<void> addEventToUserFavorites(String eventId) async {
   var favoriteEvents = UserDM.currentUser.favorites;
-  favoriteEvents.add(eventId);
-  FirebaseFirestore.instance
+  if (!favoriteEvents.contains(eventId)) {
+    favoriteEvents.add(eventId);
+  }
+  await FirebaseFirestore.instance
       .collection(UserDM.collectionName)
       .doc(UserDM.currentUser.id)
       .update({"favorites": favoriteEvents});
 }
 
-void removeEventFromFavorites(String eventId) {
+Future<void> removeEventFromUserFavorites(String eventId) async{
   var favoriteEvents = UserDM.currentUser.favorites;
   favoriteEvents.remove(eventId);
-  FirebaseFirestore.instance
+ await FirebaseFirestore.instance
       .collection(UserDM.collectionName)
       .doc(UserDM.currentUser.id)
       .update({"favorites": favoriteEvents});
 }
 
-///      Events methods    ////
+//////      Events methods    ////////
+
+ Future<void> createEventInFirestore(EventDM event) async {
+  CollectionReference eventsCollection = FirebaseFirestore.instance.collection(
+    EventDM.collectionName,
+  );
+  // eventsCollection.add(event.toJson());
+  ///Create a doc with auto generated id
+  var emptyDoc = eventsCollection.doc();
+  event.id = emptyDoc.id;
+  await emptyDoc.set(event.toJson());
+}
+
+Future<void> deleteEventFromFirestore(EventDM event) async {
+  await FirebaseFirestore.instance
+      .collection(EventDM.collectionName)
+      .doc(event.id)
+      .delete();
+}
+
+Future<void> updateEventInFirestore(EventDM event) async {
+  await FirebaseFirestore.instance
+      .collection(EventDM.collectionName)
+      .doc(event.id)
+      .update(event.toJson());
+}
 
 Stream<List<EventDM>> getAllEvents() {
   Stream<QuerySnapshot> streamQuerySnapshot = FirebaseFirestore.instance
       .collection(EventDM.collectionName)
       .snapshots();
-
   return streamQuerySnapshot.map((querySnapshot) {
     var documents = querySnapshot.docs;
     return documents
@@ -61,6 +87,9 @@ Stream<List<EventDM>> getAllEvents() {
 }
 
 Future<List<EventDM>> getFavoriteEvents() async {
+  if (UserDM.currentUser.favorites.isEmpty) {
+    return [];
+  }
   var eventsCollection = FirebaseFirestore.instance.collection(
     EventDM.collectionName,
   );
@@ -72,41 +101,23 @@ Future<List<EventDM>> getFavoriteEvents() async {
     var json = doc.data();
     return EventDM.fromJson(json);
   }).toList();
-  // events =    filter by you
+   // events =    filter by you
   //     events.where((event) =>
-  //         UserDM.currentUser.favorites.contains(event.id)).toList();
+ //  UserDM.currentUser.favorites.contains(event.id)).toList();
   return events;
 }
 
-Future createEventInFirestore(EventDM event) async {
-  CollectionReference eventsCollection = FirebaseFirestore.instance.collection(
-    EventDM.collectionName,
-  );
 
-  ///Create a doc with auto generated id
-  var emptyDoc = eventsCollection.doc();
-  event.id = emptyDoc.id;
-  await emptyDoc.set(event.toJson());
-}
-
-Future<void> updateEventInFirestore(EventDM event) async {
-  await FirebaseFirestore.instance
-      .collection(EventDM.collectionName)
-      .doc(event.id)
-      .update(event.toJson());
-}
-
-///Task
-void deleteEventInFirestore(EventDM event) async {
-  await FirebaseFirestore.instance
-      .collection(EventDM.collectionName)
-      .doc(event.id)
-      .delete();
-}
-
-// void updateUserProfile(UserDM user) async{
+// Future<void> updateUser(UserDM user) async{
 //     await FirebaseFirestore.instance
-//       .collection(EventDM.collectionName)
+//       .collection(UserDM.collectionName)
 //       .doc(user.id)
-//       .update(user.name as Map<Object, Object?>);
+//       .update(user.toJson());
+// }
+
+// Future<void> deleteUser(UserDM user) async{
+//     await FirebaseFirestore.instance
+//       .collection(UserDM.collectionName)
+//       .doc(user.id)
+//       .delete();
 // }

@@ -1,6 +1,7 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
 import 'package:evently_app/core/model/category_dm.dart';
-import 'package:flutter/material.dart';
+import 'package:evently_app/core/utils/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class CategoriesTabBar extends StatefulWidget {
@@ -8,27 +9,38 @@ class CategoriesTabBar extends StatefulWidget {
     super.key,
     required this.categories,
     required this.onTap,
+    this.selectedCategory,
   });
   final List<CategoryDM> categories;
   final Function(CategoryDM) onTap;
+  final CategoryDM? selectedCategory;
   @override
   State<CategoriesTabBar> createState() => _CategoriesTabBarState();
 }
-
 class _CategoriesTabBarState extends State<CategoriesTabBar> {
-  late ThemeData theme = Theme.of(context);
+  late var theme = Theme.of(context);
   late var provider = Provider.of<AppProvider>(context);
-  late CategoryDM selectedCategory = widget.categories[0];
+  late CategoryDM selectedCategory;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedCategory = widget.selectedCategory ?? widget.categories[0];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final initialIndex = widget.categories.indexWhere(
+      (category) => category.id == selectedCategory.id,
+    );
     return DefaultTabController(
       length: widget.categories.length,
+      initialIndex: initialIndex >= 0 ? initialIndex : 0,
       child: TabBar(
         isScrollable: true,
-        indicatorColor: Colors.transparent,
+        indicatorColor: AppColors.transparent,
         tabAlignment: TabAlignment.start,
-        dividerColor: Colors.transparent,
+        dividerColor: AppColors.transparent,
         onTap: (index) {
           selectedCategory = widget.categories[index];
           widget.onTap(selectedCategory);
@@ -36,15 +48,17 @@ class _CategoriesTabBarState extends State<CategoriesTabBar> {
         },
         tabs: widget.categories
             .map(
-              (categoryDm) =>
-                  buildTabItem(categoryDm, categoryDm == selectedCategory),
+              (categoryDm) => buildTabItem(
+                categoryDm,
+                categoryDm.id == selectedCategory.id,
+              ),
             )
             .toList(),
       ),
     );
   }
 
-  Container buildTabItem(CategoryDM category, bool isSelected) => Container(
+  Widget buildTabItem(CategoryDM category, bool isSelected) => Container(
     padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
     decoration: BoxDecoration(
       color: isSelected
@@ -63,7 +77,7 @@ class _CategoriesTabBarState extends State<CategoriesTabBar> {
         ),
         SizedBox(width: 8),
         Text(
-          provider.local == Locale("en") ? category.nameEn : category.nameAr,
+          provider.isEnglish ? category.nameEn : category.nameAr,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: isSelected
                 ? theme.colorScheme.surface

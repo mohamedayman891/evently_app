@@ -22,9 +22,9 @@ class EventDM {
     : this(
         id: json['id'],
         ownerId: json['ownerId'],
+        categoryId: json['categoryId'],
         title: json['title'],
         description: json['description'],
-        categoryId: json['categoryId'],
         date: (json['date'] as Timestamp).toDate(),
       );
 

@@ -1,8 +1,7 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
 import 'package:evently_app/core/utils/app_colors.dart';
 import 'package:evently_app/core/utils/app_images.dart';
-import 'package:evently_app/core/utils/app_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class GoogleButton extends StatelessWidget {
@@ -52,8 +51,8 @@ class GoogleButton extends StatelessWidget {
                     Image.asset(Assets.imagesGoogle),
                     Text(
                       text,
-                      style: AppStyles.light20Median.copyWith(
-                        color: AppColors.lightPrimaryColor,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: theme.primaryColor,
                       ),
                     ),
                   ],

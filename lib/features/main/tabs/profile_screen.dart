@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:evently_app/core/services/firebase_helper.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:evently_app/core/app_provider/app_provider.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/model/user_dm.dart';
 import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/utils/app_router.dart';
 import 'package:evently_app/core/widgets/profile_widget.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -15,7 +15,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context)!;
+    var appLocalizations = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
     var provider = Provider.of<AppProvider>(context);
     return SafeArea(
@@ -25,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Center(
               child: CircleAvatar(
-                radius: 60,
+                radius: 70,
                 backgroundImage: AssetImage(Assets.imagesRoute),
               ),
             ),
@@ -36,7 +36,7 @@ class ProfileScreen extends StatelessWidget {
             ProfileWidget(
               text: appLocalizations.darkMode,
               trailing: CupertinoSwitch(
-                value: provider.themeMode == ThemeMode.dark,
+                value: provider.isDarkMode,
                 applyTheme: true,
                 onChanged: (value) {
                   provider.changeTheme(
@@ -50,14 +50,14 @@ class ProfileScreen extends StatelessWidget {
               text: appLocalizations.language,
               trailing: IconButton(
                 onPressed: () {
-                  if (provider.local == Locale("en")) {
-                    provider.changeLocal(Locale("ar"));
+                  if (provider.isEnglish) {
+                    provider.changeLocale(Locale("ar"));
                   } else {
-                    provider.changeLocal(Locale("en"));
+                    provider.changeLocale(Locale("en"));
                   }
                 },
                 icon: Icon(
-                  provider.local == Locale("en")
+                  provider.isEnglish
                       ? Icons.arrow_forward_ios_outlined
                       : Icons.arrow_back_ios_new_outlined,
                   color: theme.primaryColor,
@@ -69,7 +69,7 @@ class ProfileScreen extends StatelessWidget {
               text: appLocalizations.logout,
               trailing: IconButton(
                 onPressed: () {
-                  FirebaseAuth.instance.signOut();
+                  FirebaseHelper.signOut();
                   GoRouter.of(context).pushReplacement(AppRouter.kLoginScreen);
                 },
                 icon: Icon(

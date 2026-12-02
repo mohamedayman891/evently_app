@@ -15,7 +15,6 @@ abstract class AppRouter {
   static final kOnboardingScreen = '/onboardingScreen';
   static final kLoginScreen = '/loginScreen';
   static final kRegisterScreen = '/registerScreen';
-  static final kHomeScreen = '/homeScreen';
   static final kMainScreen = '/mainScreen';
   static final kAddEventScreen = '/EventScreen';
   static final kEditEventScreen = '/editEventScreen';
@@ -53,7 +52,7 @@ abstract class AppRouter {
         builder: (context, state) {
           final event = state.extra as EventDM?;
           return EditEventScreen(
-            event:
+            eventDM:
                 event ??
                 EventDM(
                   id: '',

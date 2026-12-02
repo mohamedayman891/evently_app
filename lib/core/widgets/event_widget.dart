@@ -1,10 +1,10 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
-import 'package:evently_app/core/firebase/firestore_helper.dart';
+import 'package:evently_app/core/services/firestore_helper.dart';
 import 'package:evently_app/core/model/category_dm.dart';
 import 'package:evently_app/core/model/event_dm.dart';
 import 'package:evently_app/core/model/user_dm.dart';
 import 'package:evently_app/core/utils/app_router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -17,11 +17,12 @@ class EventWidget extends StatefulWidget {
 }
 
 class _EventWidgetState extends State<EventWidget> {
+  late var height = MediaQuery.sizeOf(context).height;
+  late var theme = Theme.of(context);
+  late var provider = Provider.of<AppProvider>(context);
+  late var category = CategoryDM.getCategoryById(widget.eventDM.categoryId);
   @override
   Widget build(BuildContext context) {
-    var theme = Theme.of(context);
-    var provider = Provider.of<AppProvider>(context);
-    var category = CategoryDM.getCategoryById(widget.eventDM.categoryId);
     return InkWell(
       onTap: () {
         GoRouter.of(
@@ -31,15 +32,13 @@ class _EventWidgetState extends State<EventWidget> {
       child: Container(
         padding: EdgeInsets.all(12),
         margin: EdgeInsets.symmetric(vertical: 8),
-        height: MediaQuery.sizeOf(context).height * 0.23,
+        height: height * 0.23,
         width: double.infinity,
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           image: DecorationImage(
             image: AssetImage(
-              provider.themeMode == ThemeMode.light
-                  ? category.imageLight
-                  : category.imageDark,
+              provider.isLightMode ? category.imageLight : category.imageDark,
             ),
             fit: BoxFit.contain,
           ),
@@ -80,9 +79,13 @@ class _EventWidgetState extends State<EventWidget> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    "${widget.eventDM.title} ",
-                    style: theme.textTheme.bodyLarge,
+                  Expanded(
+                    child: Text(
+                      "${widget.eventDM.title} ",
+                      style: theme.textTheme.bodyLarge,
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
                   ),
                   buildFavoriteIcon(),
                 ],
@@ -95,11 +98,13 @@ class _EventWidgetState extends State<EventWidget> {
   }
 
   Widget buildFavoriteIcon() {
-    var isFavorite = UserDM.currentUser.favorites.contains(widget.eventDM.id);
+    late var isFavorite = UserDM.currentUser.favorites.contains(
+      widget.eventDM.id,
+    );
     return InkWell(
       onTap: () {
         if (isFavorite) {
-          removeEventFromFavorites(widget.eventDM.id);
+          removeEventFromUserFavorites(widget.eventDM.id);
         } else {
           addEventToUserFavorites(widget.eventDM.id);
         }
@@ -107,7 +112,7 @@ class _EventWidgetState extends State<EventWidget> {
       },
       child: Icon(
         isFavorite ? Icons.favorite : Icons.favorite_border,
-        color: Theme.of(context).primaryColor,
+        color: theme.primaryColor,
       ),
     );
   }

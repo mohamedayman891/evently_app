@@ -1,6 +1,6 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
 import 'package:evently_app/core/utils/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class AppBarIcon extends StatelessWidget {
@@ -22,14 +22,14 @@ class AppBarIcon extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: theme.cardColor,
-          border: provider.themeMode == ThemeMode.dark
+          border: provider.isDarkMode
               ? Border.all(color: AppColors.lightPrimaryColor, width: 1)
               : null,
         ),
         child: Center(
           child: text != null
               ? Text(
-                  text ?? "",
+                  text!,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.primaryColorLight,
                   ),

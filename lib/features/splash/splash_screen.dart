@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:evently_app/core/firebase/firestore_helper.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:evently_app/core/services/firestore_helper.dart';
 import 'package:evently_app/core/model/user_dm.dart';
 import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/utils/app_router.dart';
@@ -37,9 +37,9 @@ class SplashScreen extends StatelessWidget {
                       UserDM.currentUser = (await getUserFromFirestore(
                         FirebaseAuth.instance.currentUser!.uid,
                       ))!;
-                      GoRouter.of(context).push(AppRouter.kMainScreen);
+                     if(context.mounted)GoRouter.of(context).push(AppRouter.kMainScreen);
                     } else {
-                      GoRouter.of(context).push(AppRouter.kStartScreen);
+                     if(context.mounted)GoRouter.of(context).push(AppRouter.kStartScreen);
                     }
                   });
                 },
@@ -53,13 +53,13 @@ class SplashScreen extends StatelessWidget {
     );
   }
 
-  Future<void> loadCurrentUser() async {
-    var firebaseUser = FirebaseAuth.instance.currentUser;
-    if (firebaseUser == null) return;
-    var user = await getUserFromFirestore(firebaseUser.uid);
-    if (user != null) {
-      UserDM.currentUser = user;
-      return;
-    }
-  }
+  // Future<void> loadCurrentUser() async {
+  //   var firebaseUser = FirebaseAuth.instance.currentUser;
+  //   if (firebaseUser == null) return;
+  //   var user = await getUserFromFirestore(firebaseUser.uid);
+  //   if (user != null) {
+  //     UserDM.currentUser = user;
+  //     return;
+  //   }
+  // }
 }

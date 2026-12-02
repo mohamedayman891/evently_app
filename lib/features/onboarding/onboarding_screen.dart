@@ -2,7 +2,7 @@ import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/model/onboarding_dm.dart';
 import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/features/onboarding/onboarding_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -25,17 +25,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     var appLocalizations = AppLocalizations.of(context)!;
     final onboardingItems = [
-      OnboardingDm(
+      OnboardingDM(
         image: Assets.imagesOnboarding1,
         title: appLocalizations.onboardingTitle1,
         desc: appLocalizations.onboardingDesc1,
       ),
-      OnboardingDm(
+      OnboardingDM(
         image: Assets.imagesOnboarding2,
         title: appLocalizations.onboardingTitle2,
         desc: appLocalizations.onboardingDesc2,
       ),
-      OnboardingDm(
+      OnboardingDM(
         image: Assets.imagesOnboarding3,
         title: appLocalizations.onboardingTitle3,
         desc: appLocalizations.onboardingDesc3,
@@ -52,7 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       itemCount: onboardingItems.length,
       itemBuilder: (context, index) {
         return OnboardingItem(
-          onboardingDm: onboardingItems[index],
+          onboardingDM: onboardingItems[index],
           pageController: pageController,
           currentPage: currentPage,
           length: onboardingItems.length,

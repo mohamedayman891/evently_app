@@ -1,17 +1,12 @@
-import 'package:evently_app/core/firebase/firestore_helper.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
-import 'package:evently_app/core/model/user_dm.dart';
-import 'package:evently_app/core/utils/app_colors.dart';
 import 'package:evently_app/core/utils/app_images.dart';
 import 'package:evently_app/core/utils/app_router.dart';
 import 'package:evently_app/core/widgets/custom_button.dart';
 import 'package:evently_app/core/widgets/custom_text_field.dart';
 import 'package:evently_app/core/widgets/google_button.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:evently_app/core/services/firebase_helper.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,23 +18,34 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   late var theme = Theme.of(context);
   late var appLocalizations = AppLocalizations.of(context)!;
+  late var width = MediaQuery.sizeOf(context).width;
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   bool isLoading = false;
   @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Image.asset(
-                  Assets.imagesAppLogo,
-                  color: theme.primaryColor,
-                  width: MediaQuery.sizeOf(context).width * 0.5,
+                Hero(
+                  tag: "logo",
+                  child: Image.asset(
+                    Assets.imagesAppLogo,
+                    color: theme.primaryColor,
+                    width: width * 0.5,
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 50, bottom: 24),
@@ -60,10 +66,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 CustomTextField(
                   prefixIcon: Icon(Icons.lock_outlined),
                   hintText: appLocalizations.enterYourPassword,
-                  isPassword: true,
                   controller: passwordController,
+                  isPassword: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Align(
                   alignment: AlignmentGeometry.centerEnd,
                   child: Text(
@@ -72,16 +78,26 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: theme.primaryColor,
                       decoration: TextDecoration.underline,
                       decorationColor: theme.primaryColor,
+                      decorationThickness: 2,
                     ),
                   ),
                 ),
                 const SizedBox(height: 50),
                 CustomButton(
-                  text: appLocalizations.login,
-                  onTap: () {
-                    login();
-                  },
                   isLoading: isLoading,
+                  text: appLocalizations.login,
+                  onTap: () async {
+                    await FirebaseHelper.login(
+                      context: context,
+                      email: emailController.text,
+                      password: passwordController.text,
+                      setLoading: (value) {
+                        setState(() {
+                          isLoading = value;
+                        });
+                      },
+                    );
+                  },
                 ),
                 const SizedBox(height: 30),
                 Row(
@@ -102,6 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: theme.primaryColor,
                           decoration: TextDecoration.underline,
                           decorationColor: theme.primaryColor,
+                          decorationThickness: 2,
                         ),
                       ),
                     ),
@@ -112,8 +129,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Expanded(
                       child: Divider(
-                        endIndent: 16,
                         indent: 16,
+                        endIndent: 16,
+                        thickness: 3,
                         color: theme.colorScheme.secondaryFixed,
                       ),
                     ),
@@ -125,8 +143,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     Expanded(
                       child: Divider(
-                        endIndent: 16,
                         indent: 16,
+                        endIndent: 16,
+                        thickness: 3,
                         color: theme.colorScheme.secondaryFixed,
                       ),
                     ),
@@ -135,8 +154,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(height: 20),
                 GoogleButton(
                   text: appLocalizations.loginWithGoogle,
-                  onTap: () {
-                    signInWithGoogle();
+                  onTap: () async {
+                    await FirebaseHelper.signInWithGoogle(
+                      context: context,
+                      setLoading: (value) {
+                        setState(() {
+                          isLoading = value;
+                        });
+                      },
+                    );
                   },
                 ),
               ],
@@ -145,123 +171,5 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
-  }
-
-  void login() async {
-    try {
-      isLoading = true;
-      setState(() {});
-      UserCredential credential = await FirebaseAuth.instance
-          .signInWithEmailAndPassword(
-            email: emailController.text,
-            password: passwordController.text,
-          );
-      UserDM.currentUser = (await getUserFromFirestore(credential.user!.uid))!;
-      isLoading = false;
-      setState(() {});
-      GoRouter.of(context).push(AppRouter.kMainScreen);
-      Fluttertoast.showToast(
-        msg: appLocalizations.success,
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
-        backgroundColor: Colors.green,
-        textColor: Colors.white,
-        fontSize: 16.0,
-      );
-    } on FirebaseAuthException catch (e) {
-      isLoading = false;
-      setState(() {});
-      var message = appLocalizations.somethingWentWrongTryLater;
-      if (e.code == 'user-not-found') {
-        message = appLocalizations.noUserFoundForEmail;
-      } else if (e.code == 'wrong-password') {
-        message = appLocalizations.wrongPassword;
-      }
-      Fluttertoast.showToast(
-        msg: message,
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        fontSize: 16.0,
-      );
-    } catch (e) {
-      isLoading = false;
-      setState(() {});
-      Fluttertoast.showToast(
-        msg: e.toString(),
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.CENTER,
-        timeInSecForIosWeb: 1,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        fontSize: 16.0,
-      );
-    }
-  }
-
-  Future<void> signInWithGoogle() async {
-    try {
-      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
-          .authenticate();
-      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
-      final credential = GoogleAuthProvider.credential(
-        idToken: googleAuth.idToken,
-      );
-      final UserCredential userCredential = await FirebaseAuth.instance
-          .signInWithCredential(credential);
-
-      final user = userCredential.user!;
-      final existingUser = await getUserFromFirestore(user.uid);
-      if (existingUser != null) {
-        UserDM.currentUser = existingUser;
-      } else {
-        UserDM.currentUser = UserDM(
-          id: user.uid,
-          name: user.displayName ?? "",
-          email: user.email ?? "",
-        );
-      }
-      Fluttertoast.showToast(
-        msg: appLocalizations.success,
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
-        backgroundColor: AppColors.green,
-        textColor: AppColors.white,
-        fontSize: 16.0,
-      );
-      if (mounted) {
-        GoRouter.of(context).push(AppRouter.kMainScreen);
-      }
-    } on FirebaseAuthException catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-      Fluttertoast.showToast(
-        msg: e.message ?? "Google sign in failed",
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.CENTER,
-        timeInSecForIosWeb: 1,
-        backgroundColor: AppColors.red,
-        textColor: AppColors.white,
-        fontSize: 16.0,
-      );
-    } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-      Fluttertoast.showToast(
-        msg: e.toString(),
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.CENTER,
-        timeInSecForIosWeb: 1,
-        backgroundColor: AppColors.red,
-        textColor: AppColors.white,
-        fontSize: 16.0,
-      );
-    }
   }
 }

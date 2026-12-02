@@ -1,17 +1,17 @@
 import 'package:evently_app/core/app_provider/app_provider.dart';
-import 'package:evently_app/core/firebase/firestore_helper.dart';
+import 'package:evently_app/core/services/firestore_helper.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/model/category_dm.dart';
 import 'package:evently_app/core/model/event_dm.dart';
 import 'package:evently_app/core/model/user_dm.dart';
 import 'package:evently_app/core/utils/app_colors.dart';
 import 'package:evently_app/core/utils/app_images.dart';
+import 'package:evently_app/core/widgets/show_toast_msg.dart';
 import 'package:evently_app/core/widgets/appbar_icon.dart';
 import 'package:evently_app/core/widgets/categories_tab_bar.dart';
 import 'package:evently_app/core/widgets/custom_button.dart';
 import 'package:evently_app/core/widgets/custom_text_field.dart';
-import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -23,9 +23,10 @@ class AddEventScreen extends StatefulWidget {
 }
 
 class _AddEventScreenState extends State<AddEventScreen> {
-  late ThemeData theme = Theme.of(context);
+  late var theme = Theme.of(context);
   late var provider = Provider.of<AppProvider>(context);
   late var appLocalizations = AppLocalizations.of(context)!;
+  late var height = MediaQuery.sizeOf(context).height;
   CategoryDM selectedCategory = CategoryDM.categories[0];
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
@@ -43,10 +44,10 @@ class _AddEventScreenState extends State<AddEventScreen> {
           },
         ),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         title: Text(
           appLocalizations.addEvent,
-          style: theme.textTheme.bodyLarge?.copyWith(fontSize: 18),
+          style: theme.textTheme.titleMedium,
         ),
       ),
       body: Padding(
@@ -57,13 +58,13 @@ class _AddEventScreenState extends State<AddEventScreen> {
             children: [
               Container(
                 padding: EdgeInsets.all(12),
-                height: MediaQuery.sizeOf(context).height * 0.23,
+                height: height * 0.23,
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   image: DecorationImage(
                     image: AssetImage(
-                      provider.themeMode == ThemeMode.light
+                      provider.isLightMode
                           ? selectedCategory.imageLight
                           : selectedCategory.imageDark,
                     ),
@@ -130,8 +131,8 @@ class _AddEventScreenState extends State<AddEventScreen> {
                 (await showDatePicker(
                   context: context,
                   firstDate: DateTime.now(),
-                  initialDate: selectedDate,
                   lastDate: DateTime.now().add(Duration(days: 365)),
+                  initialDate: selectedDate,
                 )) ??
                 selectedDate;
             setState(() {});
@@ -179,7 +180,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
     );
   }
 
-  CustomButton buildAddEventButton() => CustomButton(
+  Widget buildAddEventButton() => CustomButton(
     isLoading: isLoading,
     text: appLocalizations.addEvent,
     onTap: () async {
@@ -200,19 +201,15 @@ class _AddEventScreenState extends State<AddEventScreen> {
         ),
       );
       await createEventInFirestore(event);
-      Fluttertoast.showToast(
+      showToastMsg(
         msg: appLocalizations.eventAddedSuccessfully,
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.CENTER,
-        timeInSecForIosWeb: 1,
         backgroundColor: AppColors.green,
-        textColor: AppColors.white,
-        fontSize: 16.0,
       );
       if (mounted) {
         GoRouter.of(context).pop();
       }
       isLoading = false;
+      setState(() {});
     },
   );
 }
